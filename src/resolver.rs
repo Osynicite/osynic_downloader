@@ -7,7 +7,7 @@ use vielpork::base::traits::ResourceResolver;
 use crate::sources::{DownloadSource, DownloadSourceType};
 use crate::url::form_url;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct OsuBeatmapsetResolver {}
 
 impl OsuBeatmapsetResolver {
@@ -30,15 +30,12 @@ impl ResourceResolver for OsuBeatmapsetResolver {
                 auth: None,
             }),
             DownloadResource::Id(id) => {
-                let beatmapset_id: u32;
-                match id.parse::<u32>() {
-                    Ok(id) => {
-                        beatmapset_id = id;
-                    }
+                let beatmapset_id: u32 = match id.parse::<u32>() {
+                    Ok(id) => id,
                     Err(_) => {
                         return Err("Invalid beatmapset id".into());
                     }
-                }
+                };
                 let download_source = DownloadSource::from(DownloadSourceType::Default);
                 let base_url = download_source.base_url.clone();
                 let url = form_url(&base_url, &beatmapset_id, "", "").map_err(|e| e.to_string())?;
@@ -50,14 +47,9 @@ impl ResourceResolver for OsuBeatmapsetResolver {
                 })
             }
             DownloadResource::Params(params) => {
-                let beatmapset_id: u32;
-                let source: String;
-
-                match params.get(0) {
+                let beatmapset_id: u32 = match params.first() {
                     Some(id) => match id.parse::<u32>() {
-                        Ok(id) => {
-                            beatmapset_id = id;
-                        }
+                        Ok(id) => id,
                         Err(_) => {
                             return Err("Invalid beatmapset id".into());
                         }
@@ -65,15 +57,13 @@ impl ResourceResolver for OsuBeatmapsetResolver {
                     None => {
                         return Err("Missing beatmapset_id".into());
                     }
-                }
-                match params.get(1) {
-                    Some(src) => {
-                        source = src.clone();
-                    }
+                };
+                let source: String = match params.get(1) {
+                    Some(src) => src.clone(),
                     None => {
                         return Err("Missing source".into());
                     }
-                }
+                };
                 let download_source = DownloadSource::from(DownloadSourceType::from(source));
                 let base_url = download_source.base_url.clone();
 
@@ -129,13 +119,9 @@ impl ResourceResolver for OsuBeatmapsetResolver {
                 }
             }
             DownloadResource::HashMap(hashmap) => {
-                let beatmapset_id: u32;
-                let source: String;
-                match hashmap.get("beatmapset_id") {
+                let beatmapset_id: u32 = match hashmap.get("beatmapset_id") {
                     Some(id) => match id.parse::<u32>() {
-                        Ok(id) => {
-                            beatmapset_id = id;
-                        }
+                        Ok(id) => id,
                         Err(_) => {
                             return Err("Invalid beatmapset id".into());
                         }
@@ -143,15 +129,13 @@ impl ResourceResolver for OsuBeatmapsetResolver {
                     None => {
                         return Err("Missing beatmapset_id".into());
                     }
-                }
-                match hashmap.get("source") {
-                    Some(src) => {
-                        source = src.clone();
-                    }
+                };
+                let source: String = match hashmap.get("source") {
+                    Some(src) => src.clone(),
                     None => {
                         return Err("Missing source".into());
                     }
-                }
+                };
                 let download_source = DownloadSource::from(DownloadSourceType::from(source));
                 let base_url = download_source.base_url.clone();
 

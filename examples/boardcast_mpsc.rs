@@ -3,7 +3,7 @@ use vielpork::base::enums::{DownloadResource, ProgressEvent};
 use vielpork::base::structs::DownloadOptions;
 use vielpork::downloader::Downloader;
 use vielpork::error::Result;
-use vielpork::reporters::cli_boardcast_mpsc::CliReporterBoardcastMpsc;
+use vielpork::reporters::boardcast_mpsc::ReporterBoardcastMpsc;
 
 use std::sync::Arc;
 use tokio::sync::Mutex;

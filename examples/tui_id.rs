@@ -1,4 +1,4 @@
-#![cfg(feature = "tui")]
+#![cfg(feature = "cli")]
 
 use osynic_downloader::resolver::OsuBeatmapsetResolver;
 use vielpork::base::enums::DownloadResource;

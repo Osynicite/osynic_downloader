@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::fmt;
 
 #[derive(Clone, Debug, Default, PartialEq, Deserialize, Serialize)]
 pub enum DownloadSourceType {
@@ -11,15 +12,15 @@ pub enum DownloadSourceType {
     Custom(DownloadSource),
 }
 
-impl DownloadSourceType {
-    pub fn to_string(&self) -> String {
+impl fmt::Display for DownloadSourceType {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            DownloadSourceType::OsuDirect => "OsuDirect".to_string(),
-            DownloadSourceType::OsuApiV2 => "OsuApiV2".to_string(),
-            DownloadSourceType::SayoApi => "SayoApi".to_string(),
-            DownloadSourceType::ChimuApi => "ChimuApi".to_string(),
-            DownloadSourceType::Custom(_) => "Custom".to_string(),
-            _ => "Default".to_string(),
+            DownloadSourceType::OsuDirect => write!(f, "OsuDirect"),
+            DownloadSourceType::OsuApiV2 => write!(f, "OsuApiV2"),
+            DownloadSourceType::SayoApi => write!(f, "SayoApi"),
+            DownloadSourceType::ChimuApi => write!(f, "ChimuApi"),
+            DownloadSourceType::Custom(_) => write!(f, "Custom"),
+            DownloadSourceType::Default => write!(f, "Default"),
         }
     }
 }
