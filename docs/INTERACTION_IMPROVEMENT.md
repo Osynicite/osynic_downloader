@@ -48,7 +48,7 @@ if !has_mode {
         },
         Ok("help") => {
             // 显示帮助并退出
-            println!("\n🎉 osynic-downloader v0.1.2");
+            println!("\n🎉 osynic-downloader v0.1.3");
             // ... 显示帮助信息
             return Ok(());
         }

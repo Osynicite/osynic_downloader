@@ -2,19 +2,19 @@
 
 use clap::Parser;
 use osynic_downloader::resolver::OsuBeatmapsetResolver;
-use osynic_downloader::sources::{DownloadSource, DownloadSourceType};
+use osynic_downloader::sources::{ DownloadSource, DownloadSourceType };
 use serde::Deserialize;
 use std::path::PathBuf;
 use std::sync::Arc;
 use tokio::sync::Mutex;
 use vielpork::{
-    base::{enums::DownloadResource, structs::DownloadOptions, structs::PathPolicy},
+    base::{ enums::DownloadResource, structs::DownloadOptions, structs::PathPolicy },
     downloader::Downloader,
     reporters::tui::TuiReporter,
 };
 
 #[cfg(feature = "inquire")]
-use inquire::{Select, Text};
+use inquire::{ Select, Text };
 
 #[derive(Parser, Debug)]
 #[command(author, version, about = "A fast osu beatmapsets downloader", long_about = None)]
@@ -71,7 +71,10 @@ fn prompt_source(default: Option<String>) -> Result<String, Box<dyn std::error::
     let options = SOURCES.to_vec();
     let selected = if let Some(def) = default {
         if options.contains(&def.as_str()) {
-            let default_idx = options.iter().position(|&s| s == def).unwrap();
+            let default_idx = options
+                .iter()
+                .position(|&s| s == def)
+                .unwrap();
             Select::new("📥 Select download source:", options)
                 .with_starting_cursor(default_idx)
                 .prompt()?
@@ -105,11 +108,7 @@ fn prompt_credentials() -> Result<(String, String), Box<dyn std::error::Error>> 
 /// Prompt user to select operation mode
 #[cfg(feature = "inquire")]
 fn prompt_operation_mode() -> Result<String, Box<dyn std::error::Error>> {
-    let options = vec![
-        "📥 Single beatmapset (-i)",
-        "📦 Batch download (-b)",
-        "📋 Show help",
-    ];
+    let options = vec!["📥 Single beatmapset (-i)", "📦 Batch download (-b)", "📋 Show help"];
     let selected = Select::new("Welcome! What would you like to do?", options).prompt()?;
 
     // Extract the mode from the selection
@@ -149,7 +148,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                         args.beatmapsets = Some(PathBuf::from(path));
                     } else {
                         // Show help and exit
-                        println!("\n🎉 osynic-downloader v0.1.2");
+                        println!("\n🎉 osynic-downloader v0.1.3");
                         println!("\nA fast osu beatmapsets downloader\n");
                         println!("Usage: osynic-dl [OPTIONS]\n");
                         println!("Download Modes:");
@@ -199,8 +198,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             return Err(format!("Invalid source: {}. Available: {:?}", src, SOURCES).into());
         }
         src
-    } else if needs_param_input
-        && (is_single_mode || args.beatmapsets.is_some() || args.osynic_songs.is_some())
+    } else if
+        needs_param_input &&
+        (is_single_mode || args.beatmapsets.is_some() || args.osynic_songs.is_some())
     {
         #[cfg(feature = "inquire")]
         {
@@ -221,8 +221,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Get output directory
     let output = if let Some(out) = args.output {
         out
-    } else if needs_param_input
-        && (is_single_mode || args.beatmapsets.is_some() || args.osynic_songs.is_some())
+    } else if
+        needs_param_input &&
+        (is_single_mode || args.beatmapsets.is_some() || args.osynic_songs.is_some())
     {
         #[cfg(feature = "inquire")]
         {
@@ -246,8 +247,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let download_source = DownloadSource::from(DownloadSourceType::from(source.as_str()));
 
     // Check if credentials are required and prompt if necessary
-    if download_source.requires_osu_credentials
-        && (args.username.is_none() || args.password.is_none())
+    if
+        download_source.requires_osu_credentials &&
+        (args.username.is_none() || args.password.is_none())
     {
         #[cfg(feature = "inquire")]
         {
@@ -275,12 +277,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         list.beatmapset_ids
             .into_iter()
             .map(|id| {
-                DownloadResource::Params(vec![
-                    id,
-                    source.clone(),
-                    args.username.clone().unwrap_or_default(),
-                    args.password.clone().unwrap_or_default(),
-                ])
+                DownloadResource::Params(
+                    vec![
+                        id,
+                        source.clone(),
+                        args.username.clone().unwrap_or_default(),
+                        args.password.clone().unwrap_or_default()
+                    ]
+                )
             })
             .collect()
     } else if let Some(songs_path) = &args.osynic_songs {
@@ -290,22 +294,28 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         songs
             .into_iter()
             .map(|song| {
-                DownloadResource::Params(vec![
-                    song.song_id.to_string(),
-                    source.clone(),
-                    args.username.clone().unwrap_or_default(),
-                    args.password.clone().unwrap_or_default(),
-                ])
+                DownloadResource::Params(
+                    vec![
+                        song.song_id.to_string(),
+                        source.clone(),
+                        args.username.clone().unwrap_or_default(),
+                        args.password.clone().unwrap_or_default()
+                    ]
+                )
             })
             .collect()
     } else if let Some(single_id) = &args.single {
         // Handle single beatmapset mode
-        vec![DownloadResource::Params(vec![
-            single_id.clone(),
-            source.clone(),
-            args.username.clone().unwrap_or_default(),
-            args.password.clone().unwrap_or_default(),
-        ])]
+        vec![
+            DownloadResource::Params(
+                vec![
+                    single_id.clone(),
+                    source.clone(),
+                    args.username.clone().unwrap_or_default(),
+                    args.password.clone().unwrap_or_default()
+                ]
+            )
+        ]
     } else {
         return Err("Either beatmapsets, osynic_songs, or single must be provided".into());
     };
@@ -317,20 +327,22 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         concurrency
     );
 
-    let path_policy = PathPolicy::new()
-        .with_naming("custom")
-        .with_template("{{filename}}");
+    let path_policy = PathPolicy::new().with_naming("custom").with_template("{{filename}}");
 
     let options = DownloadOptions::default()
         .with_save_path(output.to_string_lossy().into_owned())
         .with_concurrency(concurrency as u32)
         .with_path_policy(path_policy);
 
-    let downloader = Arc::new(Mutex::new(Downloader::new(
-        options,
-        Box::new(OsuBeatmapsetResolver::new()),
-        Box::new(TuiReporter::new()),
-    )));
+    let downloader = Arc::new(
+        Mutex::new(
+            Downloader::new(
+                options,
+                Box::new(OsuBeatmapsetResolver::new()),
+                Box::new(TuiReporter::new())
+            )
+        )
+    );
 
     downloader.lock().await.start(resources).await?;
 
