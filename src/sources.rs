@@ -1,3 +1,4 @@
+use crate::url::OSU_DIRECT_URL_TEMPLATE;
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
@@ -38,20 +39,33 @@ impl From<i32> for DownloadSourceType {
 }
 
 impl From<&str> for DownloadSourceType {
+    /// 兼容旧调用方的宽松转换。未知名称会回退为 [`DownloadSourceType::Default`]。
+    ///
+    /// 新代码应使用 [`DownloadSourceType::from_name`]，以便区分未知来源与默认来源。
     fn from(s: &str) -> Self {
-        match s {
-            "OsuDirect" => DownloadSourceType::OsuDirect,
-            "OsuApiV2" => DownloadSourceType::OsuApiV2,
-            "SayoApi" => DownloadSourceType::SayoApi,
-            "ChimuApi" => DownloadSourceType::ChimuApi,
-            _ => DownloadSourceType::Default,
-        }
+        DownloadSourceType::from_name(s).unwrap_or(DownloadSourceType::Default)
     }
 }
 
 impl From<String> for DownloadSourceType {
     fn from(s: String) -> Self {
         DownloadSourceType::from(s.as_str())
+    }
+}
+
+impl DownloadSourceType {
+    /// 严格解析下载源名称；只接受与枚举变体同名的大小写敏感字符串。
+    ///
+    /// 未知名称返回 `None`。`Default` 是合法名称，映射为与 `SayoApi` 相同的配置。
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name {
+            "Default" => Some(DownloadSourceType::Default),
+            "OsuDirect" => Some(DownloadSourceType::OsuDirect),
+            "OsuApiV2" => Some(DownloadSourceType::OsuApiV2),
+            "SayoApi" => Some(DownloadSourceType::SayoApi),
+            "ChimuApi" => Some(DownloadSourceType::ChimuApi),
+            _ => None,
+        }
     }
 }
 
@@ -88,22 +102,7 @@ impl From<DownloadSourceType> for DownloadSource {
 
 impl Default for DownloadSource {
     fn default() -> Self {
-        DownloadSource {
-            id: 2,
-            name: "sayo! api".to_string(),
-            owner: "sayobot <https://github.com/SoulDee/>".to_string(),
-            site: "https://osu.sayobot.cn/".to_string(),
-            description: "download from sayo! mirror servers.\r\nNo login required.".to_string(),
-            base_url: "https://txy1.sayobot.cn/beatmaps/download/full/{}?server=auto".to_string(),
-            referer: "https://osu.sayobot.cn/".to_string(),
-            limit_pre_minute: 120,
-            limit_threads: 3,
-            timeout: 5000,
-            support_range: false,
-            requires_osu_credentials: false,
-            requires_basic_auth: false,
-            requires_oauth_token: false,
-        }
+        Self::sayo_api()
     }
 }
 
@@ -115,8 +114,7 @@ impl DownloadSource {
             owner: "osu! <https://osu.ppy.sh/u/2>".to_string(),
             site: "https://osu.ppy.sh/".to_string(),
             description: "directly download from osu! servers.\r\nLogin required.".to_string(),
-            base_url: "https://osu.ppy.sh/d/{beatmapset_id}?u={username}&h={hashed_password}&vv=2"
-                .to_string(),
+            base_url: OSU_DIRECT_URL_TEMPLATE.to_string(),
             referer: "https://osu.ppy.sh/beatmapsets/".to_string(),
             limit_pre_minute: 60,
             limit_threads: 1,
@@ -183,5 +181,75 @@ impl DownloadSource {
             requires_basic_auth: false,
             requires_oauth_token: false,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn from_name_accepts_every_variant_and_rejects_unknown() {
+        assert_eq!(
+            DownloadSourceType::from_name("OsuDirect"),
+            Some(DownloadSourceType::OsuDirect)
+        );
+        assert_eq!(
+            DownloadSourceType::from_name("OsuApiV2"),
+            Some(DownloadSourceType::OsuApiV2)
+        );
+        assert_eq!(
+            DownloadSourceType::from_name("SayoApi"),
+            Some(DownloadSourceType::SayoApi)
+        );
+        assert_eq!(
+            DownloadSourceType::from_name("ChimuApi"),
+            Some(DownloadSourceType::ChimuApi)
+        );
+        assert_eq!(
+            DownloadSourceType::from_name("Default"),
+            Some(DownloadSourceType::Default)
+        );
+        for unknown in ["", "sayoapi", "SAYOAPI", "OsuDirect ", "unknown"] {
+            assert_eq!(DownloadSourceType::from_name(unknown), None, "{unknown}");
+        }
+    }
+
+    #[test]
+    fn lossy_from_str_remains_compatible() {
+        assert_eq!(
+            DownloadSourceType::from("unknown"),
+            DownloadSourceType::Default
+        );
+        assert_eq!(
+            DownloadSourceType::from("ChimuApi".to_string()),
+            DownloadSourceType::ChimuApi
+        );
+    }
+
+    #[test]
+    fn default_source_is_identical_to_sayo_api() {
+        assert_eq!(DownloadSource::default(), DownloadSource::sayo_api());
+        assert!(DownloadSource::default().support_range);
+    }
+
+    #[test]
+    fn each_named_source_maps_to_its_own_config() {
+        assert_eq!(
+            DownloadSource::from(DownloadSourceType::OsuDirect).id,
+            DownloadSource::osu_direct().id
+        );
+        assert_eq!(
+            DownloadSource::from(DownloadSourceType::OsuApiV2).id,
+            DownloadSource::osu_apiv2().id
+        );
+        assert_eq!(
+            DownloadSource::from(DownloadSourceType::ChimuApi).id,
+            DownloadSource::chimu_api().id
+        );
+        assert_eq!(
+            DownloadSource::from(DownloadSourceType::SayoApi),
+            DownloadSource::sayo_api()
+        );
     }
 }

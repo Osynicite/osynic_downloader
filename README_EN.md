@@ -1,166 +1,167 @@
-<!-- markdownlint-disable MD033 MD041 MD045 -->
-<p align="center" dir="auto">
-    <img style="height:240px;width:240px" src="https://s2.loli.net/2025/03/10/GSsjOcHqdtBkyu9.png" alt="Logo逃走啦~"/>
-</p>
+# Osynic Downloader
 
-<p align="center">
-  <h1 align="center">OsynicDownloader 🎵</h1>
-  <p align="center">Osu! beatmap downloader library written in Rust with multi-threading support, download queue based on vielpork.</p>
-</p>
+[![CI](https://github.com/Osynicite/osynic_downloader/actions/workflows/ci.yml/badge.svg)](https://github.com/Osynicite/osynic_downloader/actions/workflows/ci.yml)
+[![crates.io](https://img.shields.io/crates/v/osynic_downloader)](https://crates.io/crates/osynic_downloader)
+[![docs.rs](https://img.shields.io/docsrs/osynic_downloader)](https://docs.rs/osynic_downloader)
+[![MIT License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-<p align="center">
-  <a href="https://www.rust-lang.org/" target="_blank"><img src="https://img.shields.io/badge/Rust-1.85%2B-blue"/></a>
-  <a href="https://crates.io/crates/osynic_downloader" target="_blank"><img src="https://img.shields.io/crates/v/osynic_downloader"/></a>
-  <a href="https://docs.rs/osynic_downloader" target="_blank"><img src="https://img.shields.io/docsrs/osynic_downloader/0.1.3"/></a>
-  <a href="https://github.com/osynicite/osynic_downloader" target="_blank"><img src="https://img.shields.io/badge/License-MIT-green.svg"/></a>
+English · [中文](README.md)
 
-</p>
+`osynic_downloader` is a Rust library that resolves osu! beatmapset download requests and ships the `osynic-dl` command-line tool. The download queue, concurrency and terminal progress display come from [vielpork](https://github.com/islatri/vielpork). This project is not an official osu! product and does not include osu! client features.
 
-<p align="center">
-  <hr />
+## Supported scope
 
-[中文版本](README.md) | [English Version](README_EN.md)
+| Capability | Rust library | `osynic-dl` | Notes |
+| --- | --- | --- | --- |
+| Resolve beatmapset IDs, `Params`, `HashMap` | Yes | Yes (`-i` / `-b` / `-n`) | IDs must be non-zero ASCII decimal `u32` |
+| Sources SayoApi, ChimuApi | Yes | Yes | No login; URLs are constants in `src/sources.rs` |
+| Source OsuDirect | Yes | Yes (requires `-u` / `-p`) | Username and MD5 password go into the query string |
+| Source OsuApiV2 | Builds a Basic-auth request only | Not wired (`-s` rejects it) | Endpoint is unverified; do not rely on it |
+| Batch JSON input | Caller builds the resources | Yes | `songs.json` only reads `song_id`; `no_video` is ignored |
+| WebAssembly | No | Not applicable | No wasm binding or wasm32 gate |
 
-[osynic_downloader](https://github.com/osynicite/osynic_downloader) is an efficient osu! beatmap downloader tool based on [vielpork](https://github.com/islatri/vielpork), supporting two input formats and parallel downloading, designed for rhythm game players and beatmap managers.
+Download endpoints, server-side rate limits and resume behaviour depend on third-party services and vielpork 0.1.3. The repository has no live network regression tests and makes no promise that every source stays available or that the tool is fully compatible with any osu! client.
 
-![osynic_downloader.gif](https://s2.loli.net/2025/03/10/hasqOmgctyG4TWd.gif)
-
-Recommended to use with [osynic_serializer](https://github.com/osynicite/osynic_serializer) to achieve fast serialization of osu! beatmaps.
-
-![osynic_serializer.gif](https://s2.loli.net/2025/03/10/cwsgFnTEa76xiWQ.gif)
-
-## ✨ Features
-
-- **Dual-mode input**: Supports native osu! beatmap set ID list and custom Osynic serialization generated format
-- **Multiple download sources**: Currently supports four download sources: OsuDirect, OsuApiV2, SayoApi, and ChimuApi
-- **Concurrency support**: Multi-threaded concurrent downloading acceleration (default 4 threads) (please note the concurrency limit of various osu! mirror site APIs! Use it properly!)
-- **Intelligent management**: Automatically create directory structure, custom save path
-- **Visual progress**: Real-time TUI progress display (supports terminal 256 colors)
-- **Error recovery**: State recovery mechanism ensures download integrity
-
-## 📦 Installation
-
-### Precompiled version
+## Installation
 
 ```bash
-cargo install osynic_downloader
+cargo install osynic_downloader --locked
 ```
 
-### Source code compilation
-
-```bash
-git clone https://github.com/osynicite/osynic_downloader
-cd osynic_downloader
-cargo build --release
-```
-
-## 🚀 Quick Start
-
-### Basic usage
-
-```bash
-# Native mode (ID list)
-osynic-dl --beatmapsets json/sets.json -o ./osu_maps -c 8
-# Osynic mode (song metadata)
-osynic-dl --osynic-songs json/songs.json --output ./music
-```
-
-### Configuration file example
-
-**sets.json** (native mode):
-
-```json
-{
-    "beatmapset_ids": ["114514", "1919810", "1538879"]
-}
-```
-
-**songs.json** (Osynic mode):
-
-```json
-[
-  {
-    "song_id": 1985060,
-    "artist_name": "ヒトリエ",
-    "mapper_name": "flake",
-    "song_name": "日常と地球の額縁 (wowaka x 初音ミク Edit)",
-    "no_video": false
-  },
-    {
-    "song_id": 1997071,
-    "artist_name": "ナブナ",
-    "mapper_name": "Ryuusei Aika",
-    "song_name": "始発とカフカ",
-    "no_video": false
-  }
-]
-```
-
-## 📜 Command Line Options
-
-| Option         | Short | Default     | Description                    |
-| -------------- | ----- | ----------- | ------------------------------ |
-| --beatmapsets  | -b    | -           | Path to native mode JSON file  |
-| --osynic-songs | -n    | -           | Path to Osynic mode JSON file  |
-| --source       | -s    | SayoApi     | osu! beatmap download source   |
-| --username     | -u    | -           | osu! account (only for OsuDirect/OsuApiV2) |
-| --password     | -p    | -           | osu! password (only for OsuDirect/OsuApiV2) |
-| --output       | -o    | beatmapsets | Download directory (auto-created) |
-| --concurrency  | -c    | 4           | Download concurrency (1-16)    |
-| --help         | -h    | -           | Display help information        |
-
-## 📥 Supported osu! Download Sources
-
-1. **OsuDirect**: Official osu! beatmap download source (osu username and password required, URL parameters)
-2. **OsuApiV2**(Not available yet): osu!lazer beatmap download source (osu username and password required, Basic authentication)
-3. **SayoApi** (default): Sayobot beatmap download source (no login required)
-4. **ChimuApi**: Chimu.moe beatmap download source (no login required)
-
-## 📌 Notes
-
-1. Video download adaptation (no_video) is not yet implemented, and related options will be ignored
-2. Download file naming follows the `{{filename}}` naming rule
-3. Interrupting the download process with `Ctrl+C` and then rerunning will resume the download
-4. It is recommended to use a stable network connection for the best experience
-
-## 🆗 Use as a lib
-
-The most useful part of it should be `osynic_downloader::resolver::OsuBeatmapsetResolver` and `osynic_downloader::sources::DownloadSourceType`, the former provides a resolver for osu! beatmap sets (see [https://hakochest.github.io/vielpork-en/custom-resolver/osu-beatmap-resolver.html](https://hakochest.github.io/vielpork-en/custom-resolver/osu-beatmap-resolver.html) for documentation), and the latter provides an enumeration of four download sources.
-
-First, add dependencies to your `Cargo.toml`. In most cases, it is recommended to use it with [vielpork](https://github.com/islatri/vielpork).
+For library use only the `lib` feature is needed:
 
 ```toml
 [dependencies]
-osynic_downloader = { version="0.1.3", default-features = false, features = ["cli"]}
+osynic_downloader = { version = "0.1.3", default-features = false, features = ["lib"] }
 vielpork = "0.1.3"
 ```
 
-Then you can add an osu! beatmap resolver to your vielpork downloader!
+Requires Rust 1.85.0 or newer (edition 2024). `Cargo.lock` is committed and CI verifies the build with `--locked`.
 
-```rust
-use vielpork::downloader::Downloader;
-use vielpork::base::structs::DownloadOptions；
-use vielpork::reporters::cli_boardcast_mpsc::CliReporterBoardcastMpsc;
+## Rust quick start
 
+The following example builds a beatmapset download task and waits until the task reaches a terminal state. It is compiled but not run as a doctest (`no_run`); an actual download needs network access.
+
+```rust,no_run
 use osynic_downloader::resolver::OsuBeatmapsetResolver;
+use std::time::Duration;
+use vielpork::base::enums::{DownloadResource, TaskState};
+use vielpork::base::structs::DownloadOptions;
+use vielpork::downloader::Downloader;
+use vielpork::error::Result;
+use vielpork::reporters::tui::TuiReporter;
 
+#[tokio::main]
+async fn main() -> Result<()> {
+    let options = DownloadOptions::default()
+        .with_save_path("beatmapsets")
+        .with_concurrency(2);
+    let downloader = Downloader::new(
+        options,
+        Box::new(OsuBeatmapsetResolver::new()),
+        Box::new(TuiReporter::new()),
+    );
 
-// In your business logic
-let options = DownloadOptions::default();
-let reporter = CliReporterBoardcastMpsc::new(128);
-let resolver = OsuBeatmapsetResolver::new();
-let downloader = Downloader::new(options, Box::new(resolver), Box::new(reporter.clone()));
-        
+    downloader
+        .start(vec![DownloadResource::Params(vec![
+            "1000001".to_string(),
+            "SayoApi".to_string(),
+        ])])
+        .await?;
+
+    // start() downloads in the background; poll task state until every task is terminal.
+    loop {
+        let tasks = downloader.get_tasks().await;
+        let mut running = tasks.is_empty();
+        for task in &tasks {
+            let state = *task.state.read().await;
+            if !matches!(
+                state,
+                TaskState::Completed | TaskState::Failed | TaskState::Canceled
+            ) {
+                running = true;
+            }
+        }
+        if !running {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+    Ok(())
+}
 ```
 
-## 🤝 Contributing
+The repository examples access the network and are not part of CI:
 
-Contributions are welcome! Please follow these guidelines:
+```bash
+cargo run --example boardcast_mpsc
+```
 
-- Follow the official Rust coding style
-- Add test cases for new features
-- Run `cargo fmt` and `cargo clippy` before submitting
+## Command-line usage
 
-## 📜 License
+```bash
+osynic-dl -i 1000001 -s SayoApi -o ./beatmapsets -c 2
+osynic-dl -b json/sets.json -o ./beatmapsets -c 4
+osynic-dl -n json/songs.json -o ./beatmapsets
+```
 
-This project is open-sourced under the [MIT License](LICENSE). Please respect the original author's copyright. When using osu! related resources, please follow the [osu! community guidelines](https://osu.ppy.sh/wiki/zh/Legal).
+The shape of `json/sets.json`:
+
+```json
+{
+  "beatmapset_ids": ["1000001", "1000002"]
+}
+```
+
+The shape of `json/songs.json` (only `song_id` is required):
+
+```json
+[
+  { "song_id": 1000001, "no_video": true }
+]
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `-i, --single <ID>` | none | Download one beatmapset; conflicts with `-b` / `-n` |
+| `-b, --beatmapsets <FILE>` | none | Native `beatmapset_ids` JSON |
+| `-n, --osynic-songs <FILE>` | none | osynic songs JSON |
+| `-s, --source <SOURCE>` | SayoApi | SayoApi, OsuDirect or ChimuApi |
+| `-u, --username <USER>`, `-p, --password <PASS>` | none | OsuDirect credentials |
+| `-o, --output <DIR>` | beatmapsets | Output directory |
+| `-c, --concurrency <N>` | 1 for single, 4 for batch | Values 1–16 |
+| `-h, --help`, `-V, --version` | not applicable | Help and version |
+
+The IDs under `json/` only demonstrate the format; they are not guaranteed to map to real beatmapsets.
+
+## Usage conventions
+
+- `--concurrency` is validated during argument parsing and limited to 1–16; out-of-range values exit with a usage error instead of being truncated.
+- `--source` is case-sensitive and accepts only SayoApi, OsuDirect and ChimuApi. OsuApiV2 exists in the library enum and configuration, but the CLI rejects it explicitly.
+- The library parses source names strictly with `DownloadSourceType::from_name`. The legacy `From<&str>` still falls back to `Default` (SayoApi) for unknown names and is kept for compatibility only.
+- OsuDirect percent-encodes the username into `u`; `h` is the lowercase hexadecimal MD5 of the password. `--password` is visible in process arguments, while interactive input is not echoed. Never paste credential-bearing URLs or tokens into an issue.
+- A `base_url` template must contain either exactly one `{}` or exactly one each of `{beatmapset_id}`, `{username}` and `{hashed_password}`. Mixed or repeated placeholders are rejected.
+- The CLI waits for background tasks to reach a terminal state and exits non-zero when any task failed. If no task is created during startup, it reports an error instead of hanging forever.
+
+## Development
+
+These commands match CI:
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --all-targets --all-features --locked -- -D warnings
+cargo test --all-features --locked
+cargo +1.85.0 test --all-features --locked
+```
+
+- Contributing guide: [CONTRIBUTING.md](CONTRIBUTING.md)
+- Coding agent guide: [AGENTS.md](AGENTS.md)
+- Release process: [RELEASING.md](RELEASING.md)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
+- Rust API: [docs.rs/osynic_downloader](https://docs.rs/osynic_downloader)
+
+## Credits and license
+
+The downloader interfaces build on [vielpork](https://github.com/islatri/vielpork), released under the MIT License. osu! is a trademark of ppy Pty Ltd; this project is not affiliated with osu!.
+
+This project is licensed under the [MIT License](LICENSE).

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Rust API 文档
+    url: https://docs.rs/osynic_downloader
+    about: 先核对公开类型、方法与 feature 支持范围。
+  - name: 贡献指南
+    url: https://github.com/Osynicite/osynic_downloader/blob/master/CONTRIBUTING.md
+    about: 质量门禁、离线测试与 PR 检查清单。
