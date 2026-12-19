@@ -49,26 +49,26 @@ async fn main() -> Result<()> {
     println!("Resuming in 2 seconds");
     tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
     println!("Resuming");
-    println!("");
-    println!("");
+    println!();
+    println!();
     downloader.lock().await.resume().await?;
 
     tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
     downloader.lock().await.pause().await?;
     println!("Paused");
     println!("Resuming in 2 seconds");
-    println!("");
-    println!("");
+    println!();
+    println!();
     tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
     println!("Resuming");
-    println!("");
-    println!("");
+    println!();
+    println!();
     downloader.lock().await.resume().await?;
 
     tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
 
-    println!("");
-    println!("");
+    println!();
+    println!();
     downloader.lock().await.stop().await?;
 
     tokio::time::sleep(tokio::time::Duration::from_secs(1)).await;

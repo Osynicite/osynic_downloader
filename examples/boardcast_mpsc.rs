@@ -13,7 +13,7 @@ async fn main() -> Result<()> {
     let options: DownloadOptions = DownloadOptions::default()
         .with_save_path("fetch".to_string())
         .with_concurrency(3);
-    let reporter = Arc::new(CliReporterBoardcastMpsc::new(128));
+    let reporter = Arc::new(ReporterBoardcastMpsc::new(128));
 
     let downloader = Arc::new(Mutex::new(Downloader::new(
         options,
@@ -86,8 +86,8 @@ async fn main() -> Result<()> {
     println!("Resuming in 2 seconds");
     tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
     println!("Resuming");
-    println!("");
-    println!("");
+    println!();
+    println!();
     downloader.lock().await.resume().await?;
 
     // 获取任务id列表
@@ -108,16 +108,16 @@ async fn main() -> Result<()> {
 
     println!("Paused task task_id");
     println!("Resuming task task_id in 2 seconds");
-    println!("");
-    println!("");
+    println!();
+    println!();
     tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
     downloader.lock().await.resume_task(task_id).await?;
     // println!("Resumed task task_id");
 
     tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
     println!("Canceling task task_id in 2 seconds");
-    println!("");
-    println!("");
+    println!();
+    println!();
     downloader.lock().await.cancel_task(task_id).await?;
     // println!("Canceled task task_id");
 
@@ -128,29 +128,29 @@ async fn main() -> Result<()> {
     downloader.lock().await.pause().await?;
     println!("Paused");
     println!("Resuming in 2 seconds");
-    println!("");
-    println!("");
+    println!();
+    println!();
     tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
     println!("Resuming");
-    println!("");
-    println!("");
+    println!();
+    println!();
     downloader.lock().await.resume().await?;
 
     tokio::time::sleep(tokio::time::Duration::from_secs(2)).await;
 
-    println!("");
-    println!("");
+    println!();
+    println!();
 
-    println!("");
-    println!("");
-    println!("");
-    println!("");
-    println!("");
-    println!("");
-    println!("");
+    println!();
+    println!();
+    println!();
+    println!();
+    println!();
+    println!();
+    println!();
 
-    println!("");
-    println!("");
+    println!();
+    println!();
     downloader.lock().await.stop().await?;
 
     tokio::time::sleep(tokio::time::Duration::from_secs(1)).await;
