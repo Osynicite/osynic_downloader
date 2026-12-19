@@ -1,0 +1,49 @@
+name: Feature request
+description: 建议新的下载源能力、测试或文档改进
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题或缺口
+      description: 现在不能做什么？可附官方文档链接或代码行号。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议范围
+      description: 应该改什么，明确不做什么。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 评审如何确认完成？用简短清单。
+      placeholder: |
+        - [ ] 离线测试覆盖 ...
+        - [ ] CHANGELOG 已更新
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 领域
+      options:
+        - Rust 库 API / resolver
+        - 下载源 / 认证 / URL
+        - 命令行 osynic-dl
+        - 测试 / CI
+        - 文档 / Agent 基础设施
+        - 其他
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认
+      options:
+        - label: 本请求不包含凭据或私人数据。
+          required: true
